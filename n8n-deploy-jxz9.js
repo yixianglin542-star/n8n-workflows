@@ -98,9 +98,10 @@ async function refreshN8nEditorPage() {
 }
 
 async function main() {
+  require('child_process').execSync('node ' + path.join(__dirname, 'patch-workflow.js'), {
+    stdio: 'inherit',
+  });
   let wf = JSON.parse(fs.readFileSync(wfPath, 'utf8'));
-  wf = patchWorkflow(wf);
-  fs.writeFileSync(wfPath, JSON.stringify(wf, null, 2));
 
   if (!API_KEY) {
     console.log('[deploy] 无 N8N_API_KEY，已更新本地 JSON。设置 API Key 后重新运行以 PUT 到 n8n。');

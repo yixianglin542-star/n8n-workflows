@@ -7,6 +7,21 @@ function imageUrl(url){
   return url;
 }
 
+/** 表格规格 1APPnk8iw4iu2HVxHmJll6VFR3zbF2FaMJJygqVDQZXs gid=727875920 */
+function col(row,...keys){
+  for(const k of keys){
+    const v=row[k];
+    if(v!=null&&String(v).trim()!=='')return String(v).trim();
+  }
+  return '';
+}
+
+function resolveCustomPrompt(row){
+  const cp=col(row,'自定义提示词');
+  if(isFullScript(cp)||cp.length>=120)return cp;
+  return cp;
+}
+
 function audioUrl(url){
   if(!url)return null;
   url=url.trim();
@@ -345,28 +360,28 @@ const results=[];
 
 for(const item of items){
   const row=item.json;
-  const img1=imageUrl(row['产品图（原始）']||'');if(!img1)continue;
-  const img2=imageUrl(row['产品尺寸图']||'');
-  const imgCharSketch=imageUrl(row['人物线稿']||row['人物线稿图片']||'');
-  const imgCharGroup=imageUrl(row['人物合照-抹脸']||'');
-  const audioRaw=(row['音频链接']||'').trim();
+  const img1=imageUrl(col(row,'产品图（原始）','产品图','产品图片','主图'));if(!img1)continue;
+  const img2=imageUrl(col(row,'产品尺寸图','尺寸图'));
+  const imgCharSketch=imageUrl(col(row,'人物线稿','人物线稿图片','人物线稿抹脸图','人物线稿抹脸'));
+  const imgCharGroup=imageUrl(col(row,'人物合照-抹脸','人物合照','人物合照抹脸'));
+  const audioRaw=col(row,'音频链接','背景音乐链接','BGM链接');
   const aud=audioUrl(audioRaw);
-  const pn=(row['产品名称']||'product').trim();
-  const scene=(row['场景选择']||'').trim();
-  const location=(row['具体地址']||row['具体地点']||'').trim();
-  const style=(row['风格选择']||'').trim();
-  const fillMaterial=(row['填充物']||'').trim();
-  const charCode=(row['人物代码']||'').trim();
-  const cp=(row['自定义提示词']||'').trim();
-  const voiceRaw=(row['Voice']||row['音色']||'').trim();
-  const bgmVolRaw=parseFloat(row['BGM音量']||'0.2');
+  const pn=col(row,'产品名称')||'product';
+  const scene=col(row,'场景选择','场景');
+  const location=col(row,'具体地址','具体地点','地址');
+  const style=col(row,'风格选择','风格');
+  const fillMaterial=col(row,'填充物','填充');
+  const charCode=col(row,'人物代码');
+  const cp=resolveCustomPrompt(row);
+  const voiceRaw=col(row,'Voice','音色','TTS音色');
+  const bgmVolRaw=parseFloat(col(row,'BGM音量')||'0.2');
   const bgmVolume=isNaN(bgmVolRaw)?0.2:Math.min(1,Math.max(0,bgmVolRaw));
-  const bgmMode=(row['BGM来源']||row['BGM Mode']||'seedance').trim().toLowerCase();
+  const bgmMode=col(row,'BGM来源','BGM Mode','BGM模式').toLowerCase()||'seedance';
 
-  const ratioRaw=(row['宽高比']||'9:16').trim();
+  const ratioRaw=col(row,'宽高比')||'9:16';
   const ratio=(ratioRaw==='16:9')?'16:9':'9:16';
-  const playRes=parsePlayRes(row['分辨率']||'',ratioRaw);
-  const durRaw=parseInt(String(row['视频时长']||'15').replace(/[^0-9]/g,''),10);
+  const playRes=parsePlayRes(col(row,'分辨率'),ratioRaw);
+  const durRaw=parseInt(String(col(row,'视频时长')||'15').replace(/[^0-9]/g,''),10);
   const duration=[5,10,15].includes(durRaw)?durRaw:15;
   const rn=row['row_number']||row['_rowNumber']||0;
   if(!rn){console.log('[跳过] 缺少 row_number，无法回写表格: '+pn);continue;}
